@@ -1,0 +1,72 @@
+{
+  "contracts": {
+    "get_order": {
+      "version": "1", "effect": "read",
+      "arguments": {"order_id": "text"}, "result": {"grams": "integer", "zone": "text"}
+    },
+    "quote_shipping": {
+      "version": "1", "effect": "read",
+      "arguments": {"grams": "integer", "zone": "text"},
+      "result": {"fee": "integer", "currency": "text"}
+    },
+    "record_quote": {
+      "version": "1", "effect": "write",
+      "arguments": {"order_id": "text", "fee": "integer", "currency": "text"},
+      "result": {"receipt": "text"}
+    }
+  },
+  "training": [
+    {
+      "input": {"order_id": "a1"},
+      "steps": [
+        {"call": {"tool": "get_order", "arguments": {"order_id": "a1"}}, "result": {"grams": 1000, "zone": "us"}},
+        {"call": {"tool": "quote_shipping", "arguments": {"grams": 1000, "zone": "us"}}, "result": {"fee": 500, "currency": "USD"}},
+        {"call": {"tool": "record_quote", "arguments": {"order_id": "a1", "fee": 500, "currency": "USD"}}, "result": {"receipt": "quote-a1"}}
+      ]
+    },
+    {
+      "input": {"order_id": "a2"},
+      "steps": [
+        {"call": {"tool": "get_order", "arguments": {"order_id": "a2"}}, "result": {"grams": 2200, "zone": "ca"}},
+        {"call": {"tool": "quote_shipping", "arguments": {"grams": 2200, "zone": "ca"}}, "result": {"fee": 820, "currency": "CAD"}},
+        {"call": {"tool": "record_quote", "arguments": {"order_id": "a2", "fee": 820, "currency": "CAD"}}, "result": {"receipt": "quote-a2"}}
+      ]
+    }
+  ],
+  "held_out": [
+    {
+      "input": {"order_id": "b1"},
+      "steps": [
+        {"call": {"tool": "get_order", "arguments": {"order_id": "b1"}}, "result": {"grams": 1450, "zone": "ca"}},
+        {"call": {"tool": "quote_shipping", "arguments": {"grams": 1450, "zone": "ca"}}, "result": {"fee": 745, "currency": "CAD"}},
+        {"call": {"tool": "record_quote", "arguments": {"order_id": "b1", "fee": 745, "currency": "CAD"}}, "result": {"receipt": "quote-b1"}}
+      ]
+    },
+    {
+      "input": {"order_id": "b2"},
+      "steps": [
+        {"call": {"tool": "get_order", "arguments": {"order_id": "b2"}}, "result": {"grams": 3600, "zone": "us"}},
+        {"call": {"tool": "quote_shipping", "arguments": {"grams": 3600, "zone": "us"}}, "result": {"fee": 760, "currency": "USD"}},
+        {"call": {"tool": "record_quote", "arguments": {"order_id": "b2", "fee": 760, "currency": "USD"}}, "result": {"receipt": "quote-b2"}}
+      ]
+    }
+  ],
+  "evaluation": [
+    {
+      "input": {"order_id": "c1"},
+      "steps": [
+        {"call": {"tool": "get_order", "arguments": {"order_id": "c1"}}, "result": {"grams": 2650, "zone": "us"}},
+        {"call": {"tool": "quote_shipping", "arguments": {"grams": 2650, "zone": "us"}}, "result": {"fee": 665, "currency": "USD"}},
+        {"call": {"tool": "record_quote", "arguments": {"order_id": "c1", "fee": 665, "currency": "USD"}}, "result": {"receipt": "quote-c1"}}
+      ]
+    },
+    {
+      "input": {"order_id": "c2"},
+      "steps": [
+        {"call": {"tool": "get_order", "arguments": {"order_id": "c2"}}, "result": {"grams": 725, "zone": "ca"}},
+        {"call": {"tool": "quote_shipping", "arguments": {"grams": 725, "zone": "ca"}}, "result": {"fee": 672, "currency": "CAD"}},
+        {"call": {"tool": "record_quote", "arguments": {"order_id": "c2", "fee": 672, "currency": "CAD"}}, "result": {"receipt": "quote-c2"}}
+      ]
+    }
+  ]
+}

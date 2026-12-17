@@ -21,7 +21,10 @@ With Rust and Cargo installed:
 ```sh
 cargo run --locked --example shipping
 cargo test --locked
+cargo run --locked --bin agent-workflow-replay -- verify fixtures/shipping.json
 ```
+
+`agent-workflow-replay verify` is the offline admission command used by Agent Kit's cross-plugin flow. It returns `verified: true` only when held-out calls match exactly.
 
 No model, hosted service, or credentials are required. The fixture trains on two orders, admits the plan on two different orders, then replays two more that neither stage saw. It also introduces drift twice: once before any tool call, and once after the reads at write dispatch. Both drift attempts stop before writing.
 

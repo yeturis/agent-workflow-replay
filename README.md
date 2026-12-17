@@ -2,7 +2,7 @@
 
 Your agent has already shown how to quote shipping: look up the order, calculate the fee, and record the quote. On the next order, run that sequence without asking a planner to rediscover it. If `record_quote` now expects a string fee instead of an integer, stop before writing and return control to the host.
 
-Verified Workflow Replay is a Rust SDK for that boundary. It learns where tool arguments come from in recorded traces, checks the proposed calls against separate examples, and pins the contracts it needs. It compiles to a typed plan, not generated Rust source.
+Verified Workflow Replay is a Rust SDK for that boundary. It learns where tool arguments come from in recorded traces, checks the proposed calls against separate examples, and pins the contracts it needs. It compiles to a typed plan, not generated Rust source. Rust 1.88 or newer is required.
 
 ```text
 recorded traces -> compile bindings -> verify on held-out traces
@@ -52,8 +52,10 @@ The plan is in memory. A fresh process can recompile and verify against trusted 
 
 The SDK pins each used tool's version, effect classification, and argument and result schemas. Unrelated tools may change without blocking the plan. A read must dispatch only under its expected contract. At the final write, the backend must compare **all** pinned contracts and dispatch under the same guard. Owners must bump contract versions for semantic changes that do not alter the schema.
 
-The example shows this with an in-process backend that owns both the contracts and write log. Plain MCP `tools/list` followed by `tools/call` is not atomic; a tool can change between the two calls. There is no generic MCP adapter in this SDK. A production integration needs a backend that can enforce the same atomic guard and authorization, and an operational way to reconcile a lost write response.
+The SDK includes `McpRuntime`, a synchronous stdio MCP client, and `replay-mcp`, a synthetic MCP server that owns contracts and write dispatch under one mutex. Run `cargo test --locked --test mcp_boundary` to exercise a real MCP process: successful replay, drift after reads but before the write, and a lost write response. The server exposes `contracts`, `guarded_read`, and `guarded_write`; it is a fixture, not a production service.
 
-Related kits: [Agent Audit](https://github.com/yeturis/agent-audit) checks fresh evidence before a write; [Business Policy Lookup](https://github.com/yeturis/business-policy-lookup) resolves rules by authority, scope, and time.
+Plain MCP `tools/list` followed by `tools/call` is not atomic; a tool can change between the two calls. The adapter calls the backend's dedicated `guarded_write` operation, which must check all pins and dispatch under the same guard. A production integration needs a backend that provides this operation and authorization, plus an operational way to reconcile a lost write response. The SDK does not claim generic MCP servers provide this guarantee.
+
+Related kits: [Agent Audit](https://github.com/yeturis/agent-audit) checks fresh evidence before a write; [Agent Policy Lookup](https://github.com/yeturis/agent-policy-lookup) resolves rules by authority, scope, and time.
 
 [MIT license](LICENSE).
